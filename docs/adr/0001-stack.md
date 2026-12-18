@@ -13,6 +13,9 @@ one endpoint and about five SQL statements. We want it small and easy to read.
 - psycopg 3 with `psycopg_pool`, and SQL written by hand. No ORM.
 - The schema is one file, `db/schema.sql`. PostgreSQL loads it on first start. No migration tool.
 - Configuration is two environment variables: `DATABASE_URL` and `JWT_SECRET`.
+- The brief's two tables keep their names, columns and types, with three changes: `BIGINT`
+  for money ([0002](0002-money.md)), constraints, and `payments.batch_id` pointing to the one
+  new table ([0004](0004-idempotency.md)).
 
 ## Why
 
