@@ -13,6 +13,10 @@ You need Docker with Compose. The shortcuts also use `make`, `curl` and `openssl
 make up         # database, 3 app replicas, nginx on http://localhost:8080
 make sample     # send the brief's sample request with a token and a new Idempotency-Key
 make balances   # balance of each firm, in cents
+
+make sample-no-funds    # 422: the total is above the balance, so nothing is paid
+make sample-wrong-firm  # 403: Lopez's token, but Pinecrest is the payer
+
 make test       # all tests, against a separate database
 make lint
 make down       # stop and delete the database; the next "make up" starts from the seed
