@@ -1,0 +1,11 @@
+# The challenge brief is TaxDome's copyrighted document; keep it out of the repo.
+*.pdf
+
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
