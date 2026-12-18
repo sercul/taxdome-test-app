@@ -1,6 +1,6 @@
 # Build plan: firm bulk payment service
 
-Status: agreed, not built yet. No application code exists in the repo.
+Status: built on 2026-12-18. Kept as history; the README describes the current service.
 Decisions and their reasons are in [`adr/`](adr/README.md). This file says what to build.
 
 ## The task
