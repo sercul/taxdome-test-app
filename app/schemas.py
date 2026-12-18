@@ -12,6 +12,11 @@ Amount = Annotated[str, AfterValidator(parse_amount_to_cents)]
 Description = Annotated[str, Field(max_length=500, pattern=r"^[^\x00]*$")]
 
 
+class ErrorBody(BaseModel):
+    error: str
+    message: str
+
+
 class Payment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

@@ -26,9 +26,8 @@ def pay(
     firm_ids = {uuid: firm_id for firm_id, uuid, _ in rows}
     balances = {uuid: balance for _, uuid, balance in rows}
 
-    missing = uuids - firm_ids.keys()
-    if missing:
-        raise ApiError(404, "firm_not_found", f"Firm not found: {', '.join(sorted(missing))}")
+    if payer_uuid not in firm_ids:
+        raise ApiError(404, "firm_not_found", f"Firm not found: {payer_uuid}")
     payer_id = firm_ids[payer_uuid]
 
     # Must be its own statement after the lock, to see a batch that was just committed.
@@ -44,6 +43,10 @@ def pay(
                 409, "idempotency_conflict", "This Idempotency-Key was used for another request."
             )
         return batch_id, True
+
+    missing = uuids - firm_ids.keys()
+    if missing:
+        raise ApiError(404, "firm_not_found", f"Firm not found: {', '.join(sorted(missing))}")
 
     total = sum(cents for _, cents, _ in payments)
     if balances[payer_uuid] < total:

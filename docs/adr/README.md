@@ -14,3 +14,4 @@ To change a decision, add a new file and mark the old one "Superseded by NNNN".
 | [0007](0007-deployment.md) | Docker Compose, three replicas behind nginx |
 | [0008](0008-testing.md) | Tests run against real PostgreSQL, including concurrency |
 | [0009](0009-plan-review.md) | Plan reviewed by Codex before building; what was taken and what was not |
+| [0010](0010-code-review.md) | Finished code reviewed by Codex; what was fixed and what was not |

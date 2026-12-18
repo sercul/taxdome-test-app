@@ -58,6 +58,14 @@ def test_one_cent_too_much_denies_everything():
 def test_paying_yourself_changes_nothing():
     run_pay(LOPEZ, [(LOPEZ, 50000, "a")])
     assert balances() == SEED_BALANCES
+    assert row_counts() == (1, 1)
+
+
+def test_paying_yourself_needs_the_funds():
+    with pytest.raises(ApiError) as error:
+        run_pay(LOPEZ, [(LOPEZ, 50001, "a")])
+    assert error.value.status == 422
+    assert row_counts() == (0, 0)
 
 
 @pytest.mark.parametrize(("payer", "payee"), [(PINECREST, UNKNOWN), (UNKNOWN, NAIR)])
@@ -76,10 +84,11 @@ def test_replay_pays_once():
     assert row_counts() == (1, 1)
 
 
-def test_same_key_with_another_body():
+@pytest.mark.parametrize("payment", [(NAIR, 200, "a"), (UNKNOWN, 100, "a")])
+def test_same_key_with_another_body(payment):
     run_pay(PINECREST, [(NAIR, 100, "a")])
     with pytest.raises(ApiError) as error:
-        run_pay(PINECREST, [(NAIR, 200, "a")])
+        run_pay(PINECREST, [payment])
     assert error.value.status == 409
     assert row_counts() == (1, 1)
 

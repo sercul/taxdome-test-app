@@ -20,7 +20,7 @@ token:
 	@docker compose exec -T app python -m app.auth $(FIRM)
 
 sample:
-	curl -i http://localhost:8080/bulk-payments \
+	curl -i --fail-with-body http://localhost:8080/bulk-payments \
 		-H "Authorization: Bearer $$($(MAKE) -s token)" \
 		-H "Idempotency-Key: $$(openssl rand -hex 16)" \
 		-H "Content-Type: application/json" \
@@ -30,4 +30,4 @@ balances:
 	@docker compose exec -T db psql -U payments -c "SELECT id, name, balance_cents FROM firms ORDER BY id"
 
 .env:
-	(umask 077; echo "JWT_SECRET=$$(openssl rand -hex 32)" > .env)
+	(umask 077; printf "JWT_SECRET=%s\nDB_PASSWORD=%s\n" $$(openssl rand -hex 32) $$(openssl rand -hex 32) > .env)

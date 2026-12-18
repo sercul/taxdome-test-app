@@ -1,6 +1,7 @@
 import sys
 import time
 from typing import Annotated
+from uuid import UUID
 
 import jwt
 from fastapi import Depends
@@ -29,9 +30,9 @@ def current_firm(
             algorithms=["HS256"],
             options={"require": ["exp", "sub"]},
         )
-    except jwt.InvalidTokenError:
+        return str(UUID(claims["sub"]))  # same lower-case form as the payer UUID
+    except (jwt.InvalidTokenError, ValueError):
         raise ApiError(401, "unauthorized", "A valid bearer token is required.") from None
-    return claims["sub"]
 
 
 if __name__ == "__main__":

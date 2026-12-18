@@ -21,7 +21,8 @@ errors by default, which would mix "your JSON is wrong" with "you cannot afford 
 | 422 | Not enough balance |
 
 - FastAPI's validation handler is overridden to return 400.
-- Every error body is `{"error": "<code>", "message": "<text>"}`.
+- Every error in the table has the body `{"error": "<code>", "message": "<text>"}`. Others,
+  like nginx's 413 for a body over 8 MB, do not.
 - Error bodies never include a balance.
 - In code there is one exception, `ApiError(status, code, message)`, and one handler for it.
 

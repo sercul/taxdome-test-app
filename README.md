@@ -29,7 +29,7 @@ After one `make sample` on a fresh database:
 ### Without make
 
 ```sh
-echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+(umask 077; printf "JWT_SECRET=%s\nDB_PASSWORD=%s\n" $(openssl rand -hex 32) $(openssl rand -hex 32) > .env)
 docker compose up -d --build --wait
 
 TOKEN=$(docker compose exec -T app python -m app.auth 3f1c9a2e-7b4d-4c1e-9a55-2d8e6f0b7c41)
@@ -110,12 +110,18 @@ order random. They failed both times, with overdrafts refused by the `CHECK` and
 - **FastAPI uses 422 for validation errors,** which would mix with "denied". Its handler is
   overridden to return 400.
 
+- **A second model reviewed the finished code.** It found no way to lose or double money, but
+  it did find a wrong status code, an app that started without a database, and some loose local
+  defaults. See [ADR 0010](docs/adr/0010-code-review.md).
+
 ## Assumptions
 
 - US dollars only.
 - Another service signs in the user and issues the token. Here a small command does that.
 - A firm may pay itself. It needs the funds, and the balance does not change.
 - At most 1000 payments per request, 500 characters per description.
+- The service never creates firms. The brief's seed sets the ids itself, so a new firm added
+  by hand needs an `id` too.
 - A firm's `id` never changes, and any other code that locks several firms uses `id` order.
 
 ## Possible improvements
@@ -135,6 +141,7 @@ order random. They failed both times, with overdrafts refused by the `CHECK` and
 | Claude Code (Fable 5.2) | Understanding the brief, the plan, the decision records |
 | Codex CLI (`gpt-6.2-sol`) | Independent review of the plan ([what was taken and what was not](docs/adr/0009-plan-review.md)) |
 | Claude Code (Opus 5.5) | Writing the code, tests and this README from the plan |
+| Codex CLI (`gpt-6.2-sol`) | Independent review of the finished code ([what was taken and what was not](docs/adr/0010-code-review.md)) |
 
 The plan is in [`docs/PLAN.md`](docs/PLAN.md), the raw logs in [`docs/ai-logs/`](docs/ai-logs/).
 

@@ -10,12 +10,13 @@ from app.auth import current_firm
 from app.db import pool
 from app.errors import ApiError
 from app.money import format_cents
-from app.schemas import BulkPaymentRequest
+from app.schemas import BulkPaymentRequest, ErrorBody
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     with pool:
+        pool.wait()  # do not start without a working database
         yield
 
 
@@ -42,7 +43,11 @@ def handle_unreadable_body(request: Request, error: HTTPException):
     return JSONResponse({"error": "invalid_request", "message": error.detail}, 400)
 
 
-@app.post("/bulk-payments", status_code=201)
+@app.post(
+    "/bulk-payments",
+    status_code=201,
+    responses={code: {"model": ErrorBody} for code in (400, 401, 403, 404, 409, 422)},
+)
 def create_bulk_payment(
     body: BulkPaymentRequest,
     response: Response,

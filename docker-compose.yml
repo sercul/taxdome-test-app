@@ -3,7 +3,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: payments
-      POSTGRES_PASSWORD: payments # local only, the port is not published
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run "make up", or put DB_PASSWORD in .env}
       POSTGRES_DB: payments
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -21,7 +21,7 @@ services:
       context: .
       target: app
     environment:
-      DATABASE_URL: postgresql://payments:payments@db:5432/payments
+      DATABASE_URL: postgresql://payments:${DB_PASSWORD}@db:5432/payments
       JWT_SECRET: ${JWT_SECRET:?run "make up", or put JWT_SECRET in .env}
     deploy:
       replicas: 3
@@ -37,7 +37,7 @@ services:
   lb:
     image: nginx:stable-alpine
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80" # plain HTTP, so only this machine can reach it
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
@@ -52,7 +52,7 @@ services:
       context: .
       target: tests
     environment:
-      DATABASE_URL: postgresql://payments:payments@db:5432/payments_test
+      DATABASE_URL: postgresql://payments:${DB_PASSWORD}@db:5432/payments_test
       JWT_SECRET: only-for-tests-only-for-tests-only-for-tests
     depends_on:
       db:

@@ -14,8 +14,11 @@ from conftest import (
     row_counts,
 )
 from fastapi.testclient import TestClient
+from psycopg.conninfo import make_conninfo
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 from app.auth import make_token
+from app.config import DATABASE_URL
 from app.main import app
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
@@ -82,18 +85,23 @@ def test_missing_token():
     "token",
     [
         "garbage",
+        make_token("not-a-uuid"),
         make_token(PINECREST, lifetime_seconds=-10),
         jwt.encode({"sub": PINECREST, "exp": 9999999999}, "x" * 32, algorithm="HS256"),
         jwt.encode({"sub": PINECREST, "exp": 9999999999}, None, algorithm="none"),
     ],
-    ids=["garbage", "expired", "wrong-secret", "alg-none"],
+    ids=["garbage", "not-a-uuid", "expired", "wrong-secret", "alg-none"],
 )
 def test_bad_token(token):
     assert_error(send(SAMPLE, token=token), 401, "unauthorized")
     assert_nothing_changed()
 
 
-def test_token_is_checked_before_the_body():
+def test_upper_case_uuid_in_token():
+    assert send(SAMPLE, token=make_token(PINECREST.upper())).status_code == 201
+
+
+def test_missing_token_is_reported_before_bad_fields():
     assert_error(client.post("/bulk-payments", json={}), 401, "unauthorized")
 
 
@@ -164,3 +172,12 @@ def test_not_enough_balance():
     assert_error(response, 422, "insufficient_funds")
     assert not any(char.isdigit() for char in response.text)  # the balance is not shown
     assert_nothing_changed()
+
+
+def test_app_does_not_start_without_a_database(monkeypatch):
+    bad_pool = ConnectionPool(make_conninfo(DATABASE_URL, password="wrong"), open=False)
+    wait = bad_pool.wait
+    monkeypatch.setattr(bad_pool, "wait", lambda: wait(timeout=1))  # the default is 30 seconds
+    monkeypatch.setattr("app.main.pool", bad_pool)
+    with pytest.raises(PoolTimeout), TestClient(app):
+        pass

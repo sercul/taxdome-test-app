@@ -33,6 +33,6 @@ sends it again: without protection the firm pays twice. The brief does not menti
 
 ## Cost
 
-- The header is not in the brief. The brief's JSON sent with no headers gets 400 (and 401,
-  see [0005](0005-auth.md)). `make sample` adds the headers.
+- The header is not in the brief. The brief's JSON sent with no headers gets 401
+  (see [0005](0005-auth.md)); with a token but no key it gets 400. `make sample` adds the headers.
 - The table grows without limit. Expiry is left for later.
