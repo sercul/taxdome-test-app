@@ -151,5 +151,5 @@ The plan is in [`docs/PLAN.md`](docs/PLAN.md), the raw logs in [`docs/ai-logs/`]
 
 ## Two quick questions
 
-- **How much time did you spend on this task?** TODO(author): less than 3h / 3h to 6h / more than 6h
-- **How proud are you of your work?** TODO(author): very proud / fairly proud / good enough / somewhat disappointed
+- **How much time did you spend on this task?** less than 3h
+- **How proud are you of your work?** very proud
